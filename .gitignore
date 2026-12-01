@@ -1,0 +1,18 @@
+.env
+writable/cache/*
+writable/logs/*
+writable/session/*
+writable/debugbar/*
+writable/uploads/*
+!writable/**/index.html
+!writable/**/.htaccess
+
+# Backup berisi seluruh database (termasuk hash password): jangan pernah masuk git
+writable/backup/*
+!writable/backup/index.html
+
+# Dependensi build 3D (hasil bundel ada di public/assets/hero3d.min.js)
+resources/3d/node_modules/
+
+# Foto yang di-upload dari dashboard tidak masuk git (ikut backup)
+public/uploads/*/*
