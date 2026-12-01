@@ -202,8 +202,16 @@ fi
 # ---------------------------------------------------------------------
 langkah "8/8 HTTPS (Let's Encrypt)"
 if [[ -n "$EMAIL" ]]; then
-  if certbot --nginx -d "$DOMAIN" -d "www.$DOMAIN" -m "$EMAIL" --agree-tos -n --redirect --keep-until-expiring \
-     || certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos -n --redirect --keep-until-expiring; then
+  # www.<domain> hanya diikutkan kalau DNS-nya ada (subdomain biasanya tanpa www).
+  # --cert-name memakai sertifikat yang sama setiap kali, jadi tidak ada pertanyaan "expand" dari certbot.
+  NAMA=(-d "$DOMAIN")
+  IP_WWW=$(getent ahostsv4 "www.$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')
+  if [[ -n "$IP_WWW" && "$IP_WWW" == "$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')" ]]; then
+    NAMA+=(-d "www.$DOMAIN")
+  else
+    echo "www.$DOMAIN tidak mengarah ke server ini: sertifikat hanya untuk $DOMAIN."
+  fi
+  if certbot --nginx --cert-name "$DOMAIN" "${NAMA[@]}" -m "$EMAIL" --agree-tos -n --redirect --keep-until-expiring --expand; then
     grep -q "forceGlobalSecureRequests" "$APP_DIR/.env" || echo "app.forceGlobalSecureRequests = true" >> "$APP_DIR/.env"
     grep -q "^cookie.secure" "$APP_DIR/.env" || echo "cookie.secure = true" >> "$APP_DIR/.env"
     systemctl reload nginx
