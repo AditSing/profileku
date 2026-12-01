@@ -34,6 +34,10 @@ SRC="$(cd "$(dirname "$0")/.." && pwd)"
 
 langkah() { echo; echo "==> $*"; }
 
+# Satu deploy dalam satu waktu (manual & otomatis)
+exec 9>/run/profileku-deploy.lock
+flock -w 900 9 || { echo "Deploy lain masih berjalan. Coba lagi nanti."; exit 1; }
+
 # ---------------------------------------------------------------------
 # Ambil kode terbaru dari GitHub, lalu jalankan ulang skrip versi terbaru
 if [[ -d "$SRC/.git" && -z "${PROFILEKU_SUDAH_PULL:-}" ]] && command -v git >/dev/null; then
@@ -230,7 +234,20 @@ else
 fi
 
 # Ingat domain & email: berikutnya cukup "sudo bash deploy/setup-vps.sh" tanpa argumen
-printf 'DOMAIN=%q\nEMAIL=%q\n' "$DOMAIN" "$EMAIL" > "$SIMPAN" && chmod 600 "$SIMPAN"
+# ---------------------------------------------------------------------
+# Simpan domain & email (dipakai deploy otomatis), lalu pasang deploy otomatis
+AUTO="$(sed -n 's/^AUTO_DEPLOY=//p' "$SIMPAN" 2>/dev/null | tail -1)"
+printf 'DOMAIN=%q\nEMAIL=%q\nAUTO_DEPLOY=%s\n' "$DOMAIN" "$EMAIL" "${AUTO:-1}" > "$SIMPAN" && chmod 600 "$SIMPAN"
+if [[ "${AUTO:-1}" != "0" && -d "$SRC/.git" ]]; then
+  bash "$SRC/deploy/auto-deploy.sh" pasang
+  echo "Deploy otomatis aktif: setiap ada commit baru di GitHub (main), server deploy sendiri dalam ±2 menit."
+  echo "  Status: sudo bash deploy/auto-deploy.sh status   ·   Matikan: sudo bash deploy/auto-deploy.sh off"
+  if ! sudo -u "$(stat -c %U "$SRC")" env GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" git -C "$SRC" ls-remote -q origin HEAD >/dev/null 2>&1; then
+    echo "  PERINGATAN: server belum bisa mengambil dari GitHub tanpa password. Deploy otomatis baru jalan"
+    echo "  setelah 'git pull' di $SRC bisa berjalan tanpa diminta password (SSH deploy key / credential helper)."
+  fi
+fi
+
 
 echo
 echo "Selesai."
