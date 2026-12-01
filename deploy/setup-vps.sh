@@ -201,17 +201,24 @@ fi
 
 # ---------------------------------------------------------------------
 langkah "8/8 HTTPS (Let's Encrypt)"
-if [[ -n "$EMAIL" ]]; then
-  # www.<domain> hanya diikutkan kalau DNS-nya ada (subdomain biasanya tanpa www).
-  # --cert-name memakai sertifikat yang sama setiap kali, jadi tidak ada pertanyaan "expand" dari certbot.
-  NAMA=(-d "$DOMAIN")
-  IP_WWW=$(getent ahostsv4 "www.$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')
-  if [[ -n "$IP_WWW" && "$IP_WWW" == "$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')" ]]; then
-    NAMA+=(-d "www.$DOMAIN")
+if [[ -n "$EMAIL" || -f "/etc/letsencrypt/renewal/$DOMAIN.conf" ]]; then
+  # Konfigurasi Nginx di atas ditulis ulang dari template setiap deploy (tanpa bagian HTTPS),
+  # jadi sertifikat yang sudah ada selalu dipasang lagi. Sertifikat baru hanya diminta bila belum ada.
+  if [[ -f "/etc/letsencrypt/renewal/$DOMAIN.conf" ]]; then
+    echo "Sertifikat $DOMAIN sudah ada: dipasang ulang ke Nginx."
+    certbot install --nginx --cert-name "$DOMAIN" -n --redirect && OK_HTTPS=1 || OK_HTTPS=0
   else
-    echo "www.$DOMAIN tidak mengarah ke server ini: sertifikat hanya untuk $DOMAIN."
+    # www.<domain> hanya diikutkan kalau DNS-nya mengarah ke server ini (subdomain biasanya tanpa www)
+    NAMA=(-d "$DOMAIN")
+    IP_WWW=$(getent ahostsv4 "www.$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')
+    if [[ -n "$IP_WWW" && "$IP_WWW" == "$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')" ]]; then
+      NAMA+=(-d "www.$DOMAIN")
+    else
+      echo "www.$DOMAIN tidak mengarah ke server ini: sertifikat hanya untuk $DOMAIN."
+    fi
+    certbot --nginx --cert-name "$DOMAIN" "${NAMA[@]}" -m "$EMAIL" --agree-tos -n --redirect && OK_HTTPS=1 || OK_HTTPS=0
   fi
-  if certbot --nginx --cert-name "$DOMAIN" "${NAMA[@]}" -m "$EMAIL" --agree-tos -n --redirect --keep-until-expiring --expand; then
+  if [[ $OK_HTTPS == 1 ]]; then
     grep -q "forceGlobalSecureRequests" "$APP_DIR/.env" || echo "app.forceGlobalSecureRequests = true" >> "$APP_DIR/.env"
     grep -q "^cookie.secure" "$APP_DIR/.env" || echo "cookie.secure = true" >> "$APP_DIR/.env"
     systemctl reload nginx
