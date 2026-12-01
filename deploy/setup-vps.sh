@@ -50,7 +50,7 @@ if [[ -n "$BENTROK" ]]; then
   echo "Domain $DOMAIN masih dipakai oleh konfigurasi Nginx lain: $BENTROK"
   if [[ "$(basename "$BENTROK")" == "nusantara" ]]; then
     echo "Itu Nusantara Trip. Pindahkan dulu ke subdomain, misalnya:"
-    echo "  sudo bash deploy/pindah-nusantara.sh nusantara.$DOMAIN ${EMAIL:-email@kamu.com}"
+    echo "  sudo bash deploy/pindah-nusantara.sh nusantaratrips.$DOMAIN ${EMAIL:-email@kamu.com}"
   fi
   echo "Setelah itu jalankan lagi skrip ini."
   exit 1

@@ -93,7 +93,7 @@ class DataAwal extends Seeder
             'deskripsi' => "Website agen travel untuk perjalanan di Jawa dan Bali. Pengunjung bisa melihat destinasi lewat slider dan peta interaktif, lalu memesan langsung lewat WhatsApp.\n\nSemua konten diatur dari dashboard: slider, destinasi, paket harga, FAQ, review, dan artikel.",
             'fitur'     => "Slider destinasi & peta interaktif Jawa–Bali\nTombol pesan via WhatsApp\nDashboard admin dengan peran & audit trail\nLogin 2 langkah (Google Authenticator)\nBackup otomatis harian",
             'teknologi' => 'CodeIgniter 4, PHP 8.3, MariaDB, Nginx',
-            'url_demo'  => 'https://nusantara.singgi.my.id',
+            'url_demo'  => 'https://nusantaratrips.singgi.my.id',
             'status'    => 'online',
             'tahun'     => 2026,
             'warna'     => '#2F6F6A',

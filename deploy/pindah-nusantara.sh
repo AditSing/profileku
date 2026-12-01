@@ -4,11 +4,11 @@
 #  supaya domain utama bisa dipakai profileku.
 #
 #  Sebelum menjalankan: buat A record di DNS, misalnya
-#     nusantara  ->  IP VPS ini
+#     nusantaratrips  ->  IP VPS ini
 #  lalu tunggu beberapa menit.
 #
 #  Cara pakai (sebagai root):
-#     sudo bash deploy/pindah-nusantara.sh nusantara.singgi.my.id email@kamu.com
+#     sudo bash deploy/pindah-nusantara.sh nusantaratrips.singgi.my.id email@kamu.com
 #
 #  Yang diubah: konfigurasi Nginx Nusantara, app.baseURL di .env Nusantara,
 #  dan sertifikat HTTPS untuk subdomain. Database & foto Nusantara tidak disentuh.

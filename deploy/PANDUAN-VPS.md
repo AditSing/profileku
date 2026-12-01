@@ -5,12 +5,12 @@ Hasil akhirnya di VPS yang sama:
 | Alamat | Isi | Folder | Database |
 |---|---|---|---|
 | `https://singgi.my.id` | profileku (website profil) | `/var/www/profileku` | `profileku` |
-| `https://nusantara.singgi.my.id` | Nusantara Trip | `/var/www/nusantara-ci` | `nusantara` (tidak berubah) |
+| `https://nusantaratrips.singgi.my.id` | Nusantara Trip | `/var/www/nusantara-ci` | `nusantara` (tidak berubah) |
 
 ## 1. DNS (di panel domain)
 
-Tambahkan satu **A record**: `nusantara` → IP VPS. Record `@` dan `www` tetap mengarah ke IP VPS yang sama.
-Tunggu 5–30 menit, lalu cek dari komputermu: `ping nusantara.singgi.my.id` harus menampilkan IP VPS.
+Tambahkan satu **A record**: `nusantaratrips` → IP VPS. Record `@` dan `www` tetap mengarah ke IP VPS yang sama.
+Tunggu 5–30 menit, lalu cek dari komputermu: `ping nusantaratrips.singgi.my.id` harus menampilkan IP VPS.
 
 ## 2. Ambil kode di VPS
 
@@ -24,16 +24,16 @@ cd ~/profileku
 ## 3. Pindahkan Nusantara Trip ke subdomain (sekali saja)
 
 ```bash
-sudo bash deploy/pindah-nusantara.sh nusantara.singgi.my.id email@kamu.com
+sudo bash deploy/pindah-nusantara.sh nusantaratrips.singgi.my.id email@kamu.com
 ```
 
 Skrip ini:
-- memastikan DNS `nusantara.singgi.my.id` sudah mengarah ke VPS ini,
+- memastikan DNS `nusantaratrips.singgi.my.id` sudah mengarah ke VPS ini,
 - menyimpan cadangan konfigurasi Nginx & `.env` Nusantara di `/root/`,
 - mengganti domain Nusantara ke subdomain, lalu memasang HTTPS untuknya,
 - **mengembalikan semuanya seperti semula** bila HTTPS gagal.
 
-Database, foto, dan akun dashboard Nusantara tidak disentuh. Dashboard-nya pindah ke `https://nusantara.singgi.my.id/admin`.
+Database, foto, dan akun dashboard Nusantara tidak disentuh. Dashboard-nya pindah ke `https://nusantaratrips.singgi.my.id/admin`.
 
 ## 4. Pasang profileku
 
@@ -60,7 +60,7 @@ Mengambil kode terbaru dari GitHub, membuat backup, lalu memasang ulang. Databas
 ## Penting untuk Nusantara Trip
 
 Bila suatu saat menjalankan ulang `setup-vps.sh` milik Nusantara, pakai subdomainnya:
-`sudo bash deploy/setup-vps.sh nusantara.singgi.my.id email@kamu.com`.
+`sudo bash deploy/setup-vps.sh nusantaratrips.singgi.my.id email@kamu.com`.
 Jangan memakai `singgi.my.id` lagi, karena domain itu sekarang milik profileku.
 
 ## Lokasi penting
@@ -80,7 +80,7 @@ Jangan memakai `singgi.my.id` lagi, karena domain itu sekarang milik profileku.
 | Masalah | Cek |
 |---|---|
 | `setup-vps.sh` berhenti di langkah 0 | Domain masih dipakai Nusantara: jalankan langkah 3 dulu. |
-| `pindah-nusantara.sh`: DNS belum ada | Tunggu A record `nusantara` menyebar, lalu ulangi. |
+| `pindah-nusantara.sh`: DNS belum ada | Tunggu A record `nusantaratrips` menyebar, lalu ulangi. |
 | "502 Bad Gateway" | `systemctl restart php8.3-fpm` |
 | Halaman error / putih | `/var/www/profileku/writable/logs/` dan `/var/log/nginx/error.log` |
 | Unggah gambar gagal | `chown -R www-data:www-data /var/www/profileku/public/uploads` |

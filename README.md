@@ -27,7 +27,7 @@ Lihat **[deploy/PANDUAN-VPS.md](deploy/PANDUAN-VPS.md)**. Ringkasnya:
 
 ```bash
 git clone https://github.com/AditSing/profileku.git ~/profileku && cd ~/profileku
-sudo bash deploy/pindah-nusantara.sh nusantara.singgi.my.id email@kamu.com   # sekali saja
+sudo bash deploy/pindah-nusantara.sh nusantaratrips.singgi.my.id email@kamu.com   # sekali saja
 sudo bash deploy/setup-vps.sh singgi.my.id email@kamu.com
 ```
 
