@@ -1,67 +1,47 @@
-# Deploy profileku ke VPS (berdampingan dengan Nusantara Trip)
+# Deploy profileku ke VPS
 
 Hasil akhirnya di VPS yang sama:
 
 | Alamat | Isi | Folder | Database |
 |---|---|---|---|
 | `https://singgi.my.id` | profileku (website profil) | `/var/www/profileku` | `profileku` |
-| `https://nusantaratrips.singgi.my.id` | Nusantara Trip | `/var/www/nusantara-ci` | `nusantara` (tidak berubah) |
+| `https://nusantaratrips.singgi.my.id` | Nusantara Trip | `/var/www/nusantara-ci` | `nusantara` |
 
-## 1. DNS (di panel domain)
+## Satu perintah untuk semuanya
 
-Tambahkan satu **A record**: `nusantaratrips` → IP VPS. Record `@` dan `www` tetap mengarah ke IP VPS yang sama.
-Tunggu 5–30 menit, lalu cek dari komputermu: `ping nusantaratrips.singgi.my.id` harus menampilkan IP VPS.
-
-## 2. Ambil kode di VPS
-
-```bash
-ssh root@IP_VPS
-apt-get install -y git
-git clone https://github.com/AditSing/profileku.git ~/profileku
-cd ~/profileku
-```
-
-## 3. Pindahkan Nusantara Trip ke subdomain (sekali saja)
-
-```bash
-sudo bash deploy/pindah-nusantara.sh nusantaratrips.singgi.my.id email@kamu.com
-```
-
-Skrip ini:
-- memastikan DNS `nusantaratrips.singgi.my.id` sudah mengarah ke VPS ini,
-- menyimpan cadangan konfigurasi Nginx & `.env` Nusantara di `/root/`,
-- mengganti domain Nusantara ke subdomain, lalu memasang HTTPS untuknya,
-- **mengembalikan semuanya seperti semula** bila HTTPS gagal.
-
-Database, foto, dan akun dashboard Nusantara tidak disentuh. Dashboard-nya pindah ke `https://nusantaratrips.singgi.my.id/admin`.
-
-## 4. Pasang profileku
+Dari folder hasil `git clone` (misalnya `/home/yogi/project/profileku`):
 
 ```bash
 sudo bash deploy/setup-vps.sh singgi.my.id email@kamu.com
 ```
 
-Skrip ini memasang database `profileku`, file `.env`, Nginx, HTTPS, backup harian (02.45), dan membuat **akun dashboard pertama** dengan email yang kamu tulis. Password acaknya tampil di akhir dan tersimpan di `/root/profileku-akun-awal.txt`.
+Perintah yang sama dipakai untuk **pasang pertama kali** dan **update**. Skrip ini:
+1. mengambil kode terbaru dari GitHub (`git pull`),
+2. membuat backup bila aplikasi sudah terpasang,
+3. memasang/memperbarui Nginx, PHP, MariaDB, struktur database, HTTPS, firewall, dan backup harian (02.45).
 
-Lalu buka `https://singgi.my.id/admin`, login, ganti password, dan:
-1. **Profil**: isi bio, email, link GitHub/LinkedIn/Instagram.
-2. **Profil → Ilustrasi 3D**: unggah gambar 3D-mu (PNG/WebP berlatar transparan), misalnya versi yang sedang bekerja di depan komputer.
-3. **Artikel**: periksa 3 draf yang sudah disiapkan, lalu terbitkan.
-4. Hapus file `/root/profileku-akun-awal.txt`.
+Database, `.env`, dan foto yang sudah di-upload tidak pernah ditimpa. Setelah dijalankan sekali, domain & email diingat, jadi berikutnya cukup `sudo bash deploy/setup-vps.sh`.
 
-## Update di kemudian hari
+## Login dashboard pertama
+
+Saat pertama kali dipasang, skrip membuat akun dengan email yang kamu tulis dan password acak:
 
 ```bash
-cd ~/profileku && sudo bash deploy/perbarui.sh
+sudo cat /root/profileku-akun-awal.txt
 ```
 
-Mengambil kode terbaru dari GitHub, membuat backup, lalu memasang ulang. Database, `.env`, dan foto tidak ditimpa; perubahan tabel dijalankan otomatis.
+Login di `https://singgi.my.id/admin`, ganti password, lalu hapus file tersebut.
 
-## Penting untuk Nusantara Trip
+Lupa password? Buat password baru dari VPS:
 
-Bila suatu saat menjalankan ulang `setup-vps.sh` milik Nusantara, pakai subdomainnya:
-`sudo bash deploy/setup-vps.sh nusantaratrips.singgi.my.id email@kamu.com`.
-Jangan memakai `singgi.my.id` lagi, karena domain itu sekarang milik profileku.
+```bash
+HASH=$(php -r 'echo password_hash("PasswordBaruKamu123", PASSWORD_DEFAULT);')
+sudo mariadb profileku -e "UPDATE users SET password_hash='$HASH', harus_ganti_pw=1 WHERE email='email@kamu.com';"
+```
+
+## Nusantara Trip
+
+Nusantara Trip sudah dipindah ke `nusantaratrips.singgi.my.id`. Bila menjalankan ulang `setup-vps.sh` milik Nusantara, pakai subdomainnya, bukan `singgi.my.id`.
 
 ## Lokasi penting
 
@@ -79,9 +59,8 @@ Jangan memakai `singgi.my.id` lagi, karena domain itu sekarang milik profileku.
 
 | Masalah | Cek |
 |---|---|
-| `setup-vps.sh` berhenti di langkah 0 | Domain masih dipakai Nusantara: jalankan langkah 3 dulu. |
-| `pindah-nusantara.sh`: DNS belum ada | Tunggu A record `nusantaratrips` menyebar, lalu ulangi. |
+| Berhenti di langkah 0 | Domain masih dipakai situs lain di Nginx. |
+| Peringatan "connection is not private" | Jalankan ulang skrip dengan email agar HTTPS terpasang. |
 | "502 Bad Gateway" | `systemctl restart php8.3-fpm` |
 | Halaman error / putih | `/var/www/profileku/writable/logs/` dan `/var/log/nginx/error.log` |
 | Unggah gambar gagal | `chown -R www-data:www-data /var/www/profileku/public/uploads` |
-| Objek 3D tidak tampil | Browser tanpa WebGL: otomatis diganti kubus CSS (bukan error). |

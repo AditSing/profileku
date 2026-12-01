@@ -44,7 +44,7 @@ sudo rclone config
 Di wizard: `n` (new remote) → nama **`gdrive`** → pilih **Google Drive** → client id & secret kosongkan → scope `1` (full) → lanjutkan default → *Use auto config?* jawab **`n`**. Wizard akan menampilkan perintah `rclone authorize "drive" "..."`: jalankan perintah itu di laptop yang sudah terpasang rclone, login Google, lalu tempel kode hasilnya kembali ke VPS. Setelah selesai:
 
 ```
-cd ~/profileku && sudo bash deploy/perbarui.sh
+cd ~/profileku && sudo bash deploy/setup-vps.sh
 ```
 
 Skrip mendeteksi remote `gdrive` dan menambah jadwal salin **setiap 03.15** ke folder `backup-profileku` di Google Drive. Uji sekali: `sudo rclone ls gdrive:backup-profileku`.

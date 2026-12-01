@@ -23,15 +23,14 @@ Dibangun di atas CodeIgniter 4, memakai ulang fondasi dashboard Nusantara Trip (
 
 ## Deploy ke VPS
 
-Lihat **[deploy/PANDUAN-VPS.md](deploy/PANDUAN-VPS.md)**. Ringkasnya:
+Satu perintah untuk pasang pertama kali maupun update (lihat [deploy/PANDUAN-VPS.md](deploy/PANDUAN-VPS.md)):
 
 ```bash
-git clone https://github.com/AditSing/profileku.git ~/profileku && cd ~/profileku
-sudo bash deploy/pindah-nusantara.sh nusantaratrips.singgi.my.id email@kamu.com   # sekali saja
+git clone https://github.com/AditSing/profileku.git && cd profileku   # sekali saja
 sudo bash deploy/setup-vps.sh singgi.my.id email@kamu.com
 ```
 
-Update berikutnya: `cd ~/profileku && sudo bash deploy/perbarui.sh`.
+Skrip mengambil kode terbaru dari GitHub, membuat backup bila sudah terpasang, lalu memasang/memperbarui semuanya.
 
 ## Mencoba di komputer sendiri
 

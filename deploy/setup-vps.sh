@@ -2,12 +2,12 @@
 # =====================================================================
 #  Setup otomatis profileku di VPS Ubuntu 22.04 / 24.04
 #
-#  Pertama kali (sebagai root, dari dalam folder hasil git clone):
+#  Satu perintah untuk pasang pertama kali MAUPUN update (dari folder hasil git clone):
 #     sudo bash deploy/setup-vps.sh singgi.my.id email@kamu.com
 #  Email dipakai untuk login dashboard pertama dan sertifikat HTTPS (Let's Encrypt).
 #
-#  Update berikutnya cukup:  sudo bash deploy/perbarui.sh
-#  Aman dijalankan ulang: database, .env, dan foto yang sudah di-upload tidak ditimpa.
+#  Yang dilakukan: ambil kode terbaru dari GitHub, backup (bila sudah terpasang),
+#  lalu pasang/perbarui. Database, .env, dan foto yang sudah di-upload tidak ditimpa.
 #
 #  Bisa berdampingan dengan Nusantara Trip di VPS yang sama (folder, database,
 #  konfigurasi Nginx, dan jadwal backup terpisah).
@@ -34,6 +34,20 @@ SRC="$(cd "$(dirname "$0")/.." && pwd)"
 
 langkah() { echo; echo "==> $*"; }
 
+# ---------------------------------------------------------------------
+# Ambil kode terbaru dari GitHub, lalu jalankan ulang skrip versi terbaru
+if [[ -d "$SRC/.git" && -z "${PROFILEKU_SUDAH_PULL:-}" ]] && command -v git >/dev/null; then
+  langkah "Mengambil kode terbaru dari GitHub"
+  PEMILIK="$(stat -c %U "$SRC")"
+  if sudo -u "$PEMILIK" git -C "$SRC" pull --ff-only; then
+    sudo -u "$PEMILIK" git -C "$SRC" --no-pager log --oneline -1
+  else
+    echo "PERINGATAN: git pull gagal (ada perubahan lokal?). Lanjut dengan kode yang ada."
+  fi
+  export PROFILEKU_SUDAH_PULL=1
+  exec bash "$SRC/deploy/setup-vps.sh" "$DOMAIN" "$EMAIL"
+fi
+
 # VPS tanpa IPv6: baris "listen [::]" membuat Nginx gagal start
 IPV6=1; [[ -f /proc/net/if_inet6 ]] || IPV6=0
 tanpa_ipv6() { [[ $IPV6 == 1 ]] || sed -i '/listen \[::\]/d' "$@" 2>/dev/null || true; }
@@ -48,11 +62,8 @@ for f in /etc/nginx/sites-enabled/*; do
 done
 if [[ -n "$BENTROK" ]]; then
   echo "Domain $DOMAIN masih dipakai oleh konfigurasi Nginx lain: $BENTROK"
-  if [[ "$(basename "$BENTROK")" == "nusantara" ]]; then
-    echo "Itu Nusantara Trip. Pindahkan dulu ke subdomain, misalnya:"
-    echo "  sudo bash deploy/pindah-nusantara.sh nusantaratrips.$DOMAIN ${EMAIL:-email@kamu.com}"
-  fi
-  echo "Setelah itu jalankan lagi skrip ini."
+  echo "Ubah dulu domain situs itu (server_name di file tersebut dan app.baseURL di .env-nya),"
+  echo "lalu jalankan lagi skrip ini."
   exit 1
 fi
 echo "Aman: tidak ada situs lain yang memakai $DOMAIN."
@@ -84,6 +95,11 @@ fi
 php -r 'exit(function_exists("imagewebp") ? 0 : 1);' || echo "CATATAN: GD tanpa WebP, unggah ilustrasi 3D tidak akan berfungsi."
 
 # ---------------------------------------------------------------------
+if [[ -f "$APP_DIR/spark" && -f "$APP_DIR/.env" ]]; then
+  langkah "Backup sebelum update"
+  (cd "$APP_DIR" && sudo -u www-data php spark backup:buat) || echo "PERINGATAN: backup gagal, update tetap dilanjutkan."
+fi
+
 langkah "2/8 Menyalin proyek ke $APP_DIR"
 mkdir -p "$APP_DIR"
 if [[ "$SRC" != "$APP_DIR" ]]; then
@@ -198,7 +214,7 @@ else
   echo "Email tidak diisi: HTTPS dilewati. Jalankan ulang dengan email untuk mengaktifkannya."
 fi
 
-# Ingat domain & email untuk deploy/perbarui.sh
+# Ingat domain & email: berikutnya cukup "sudo bash deploy/setup-vps.sh" tanpa argumen
 printf 'DOMAIN=%q\nEMAIL=%q\n' "$DOMAIN" "$EMAIL" > "$SIMPAN" && chmod 600 "$SIMPAN"
 
 echo
