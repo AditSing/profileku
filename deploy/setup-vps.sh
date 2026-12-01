@@ -234,6 +234,13 @@ else
 fi
 
 # Ingat domain & email: berikutnya cukup "sudo bash deploy/setup-vps.sh" tanpa argumen
+# Riwayat deploy (dipakai "auto-deploy.sh riwayat / rollback")
+if [[ -d "$SRC/.git" ]]; then
+  mkdir -p /var/lib/profileku-deploy
+  echo "$(date '+%F %T') $(sudo -u "$(stat -c %U "$SRC")" git -C "$SRC" rev-parse --short=12 HEAD 2>/dev/null) $(sudo -u "$(stat -c %U "$SRC")" git -C "$SRC" --no-pager log -1 --format=%s 2>/dev/null | cut -c1-80)${PROFILEKU_ROLLBACK:+ (rollback)}" >> /var/lib/profileku-deploy/riwayat
+  tail -n 200 /var/lib/profileku-deploy/riwayat > /var/lib/profileku-deploy/riwayat.tmp && mv /var/lib/profileku-deploy/riwayat.tmp /var/lib/profileku-deploy/riwayat
+fi
+
 # ---------------------------------------------------------------------
 # Simpan domain & email (dipakai deploy otomatis), lalu pasang deploy otomatis
 AUTO="$(sed -n 's/^AUTO_DEPLOY=//p' "$SIMPAN" 2>/dev/null | tail -1)"
