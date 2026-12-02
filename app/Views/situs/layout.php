@@ -34,6 +34,20 @@ $sosial = array_filter(['GitHub' => $p['github'] ?? '', 'LinkedIn' => $p['linked
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= $v('assets/situs.css') ?>">
 <script>document.documentElement.classList.add('js');</script>
+<?php
+// Data terstruktur "Person": membantu Google mengenali pemilik situs dan akun-akunnya
+$orang = array_filter([
+    '@context' => 'https://schema.org',
+    '@type'    => 'Person',
+    'name'     => $nama,
+    'url'      => base_url('/'),
+    'jobTitle' => $p['peran_singkat'] ?? null,
+    'description' => $p['meta_deskripsi'] ?? null,
+    'image'    => \App\Models\PengaturanModel::ilustrasi($p, 'hero') ?: null,
+    'sameAs'   => array_values($sosial) ?: null,
+]);
+?>
+<script type="application/ld+json"><?= json_encode($orang, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 </head>
 <body>
 <a class="lewati" href="#isi">Langsung ke isi</a>
