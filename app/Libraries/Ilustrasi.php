@@ -17,6 +17,7 @@ class Ilustrasi
 
     public static function simpan(UploadedFile $file): string
     {
+        UkuranGambar::periksa($file->getTempName());
         $data = @file_get_contents($file->getTempName());
         $img  = $data === false ? false : @imagecreatefromstring($data);
         if (! $img) {

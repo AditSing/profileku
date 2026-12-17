@@ -104,6 +104,7 @@ class FotoSlide
 
     private function buka(string $path)
     {
+        UkuranGambar::periksa($path);
         $data = @file_get_contents($path);
         $img  = $data === false ? false : @imagecreatefromstring($data);
         if (! $img) {
