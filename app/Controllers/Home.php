@@ -28,10 +28,16 @@ class Home extends BaseController
 
     public function proyek()
     {
-        $p = $this->profil();
+        $p      = $this->profil();
+        $proyek = model(ProyekModel::class)->tampil()->findAll();
+        $nama   = $p['nama_situs'] ?? 'profileku';
+        $judul  = array_slice(array_column($proyek, 'nama'), 0, 4);
+        $desk   = $judul
+            ? 'Portofolio ' . $nama . ': ' . implode(', ', $judul) . '. Lihat fitur, teknologi, dan demo langsung tiap aplikasi.'
+            : 'Portofolio ' . $nama . ': aplikasi web yang dirancang dan dibangun dari nol sampai online.';
 
-        return view('situs/proyek', $this->dasar($p, 'Proyek') + [
-            'proyek' => model(ProyekModel::class)->tampil()->findAll(),
+        return view('situs/proyek', $this->dasar($p, 'Proyek', self::potong($desk)) + [
+            'proyek' => $proyek,
         ]);
     }
 
@@ -46,7 +52,12 @@ class Home extends BaseController
         $i     = array_search((int) $pr['id'], array_map('intval', array_column($semua, 'id')), true);
         $lanjut = $semua === [] || $i === false || count($semua) < 2 ? null : $semua[($i + 1) % count($semua)];
 
-        return view('situs/proyek_detail', $this->dasar($p, $pr['nama'], $pr['tagline'] ?: null, ProyekModel::foto($pr, false) ?: null) + [
+        $tek  = ProyekModel::teknologi($pr);
+        $desk = rtrim((string) ($pr['tagline'] ?: $pr['nama']), '. ') . '.'
+            . ($tek ? ' Dibangun dengan ' . implode(', ', array_slice($tek, 0, 4)) . '.' : '')
+            . ' Proyek oleh ' . ($p['nama_situs'] ?? 'profileku') . '.';
+
+        return view('situs/proyek_detail', $this->dasar($p, $pr['nama'], self::potong($desk), ProyekModel::foto($pr, false) ?: null) + [
             'pr'      => $pr,
             'artikel' => model(BeritaModel::class)->terbit()->where('proyek_id', $pr['id'])->findAll(6),
             'lanjut'  => $lanjut,
@@ -64,7 +75,12 @@ class Home extends BaseController
         }
         $daftar = $model->select('judul, slug, kategori, ringkasan, sampul, terbit_at, isi')->paginate(9);
 
-        return view('situs/artikel', $this->dasar($p, 'Artikel') + [
+        $nama = $p['nama_situs'] ?? 'profileku';
+        $desk = $pilih !== ''
+            ? 'Artikel ' . $nama . ' seputar ' . $pilih . ': tutorial dan catatan pengembangan aplikasi web.'
+            : 'Tutorial dan catatan pengembangan dari ' . $nama . ': pengalaman membangun aplikasi web, dari menulis kode sampai deploy.';
+
+        return view('situs/artikel', $this->dasar($p, 'Artikel', self::potong($desk)) + [
             'daftar'   => $daftar,
             'pager'    => $model->pager,
             'kategori' => $kategori,
@@ -164,6 +180,12 @@ class Home extends BaseController
             'keahlian'   => PengaturanModel::keahlian($p),
             'adaArtikel' => model(BeritaModel::class)->terbit()->countAllResults() > 0,
         ];
+    }
+
+    /** Meta description idealnya ≤ 160 karakter supaya tidak terpotong di hasil Google */
+    private static function potong(string $teks, int $maks = 160): string
+    {
+        return mb_strimwidth(trim($teks), 0, $maks, '…');
     }
 
     public static function sampul(?string $f, bool $kecil = true): string
