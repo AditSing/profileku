@@ -146,14 +146,22 @@ class Home extends BaseController
         $url = static fn (string $loc, ?string $tgl = null, string $prio = '0.6') => '<url><loc>' . esc($loc) . '</loc>'
             . ($tgl ? '<lastmod>' . date('Y-m-d', strtotime($tgl)) . '</lastmod>' : '') . '<priority>' . $prio . '</priority></url>';
 
+        $proyek  = model(ProyekModel::class)->tampil()->select('slug, updated_at')->findAll();
+        $artikel = model(BeritaModel::class)->terbit()->select('slug, updated_at')->findAll(500);
+        // Halaman daftar dianggap berubah saat isinya (proyek/artikel terbaru) berubah
+        $terbaru = static fn (array $baris) => $baris ? max(array_map('strval', array_column($baris, 'updated_at'))) : null;
+
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            . $url(base_url('/'), $p['updated_at'] ?? null, '1.0')
-            . $url(site_url('proyek'), null, '0.8')
-            . $url(site_url('artikel'), null, '0.8');
-        foreach (model(ProyekModel::class)->tampil()->select('slug, updated_at')->findAll() as $pr) {
+            . $url(base_url('/'), max((string) ($p['updated_at'] ?? ''), (string) $terbaru($proyek), (string) $terbaru($artikel)) ?: null, '1.0')
+            . $url(site_url('proyek'), $terbaru($proyek), '0.8');
+        // /artikel hanya dimasukkan bila sudah ada artikel terbit (halaman kosong tidak perlu diindeks)
+        if ($artikel) {
+            $xml .= $url(site_url('artikel'), $terbaru($artikel), '0.8');
+        }
+        foreach ($proyek as $pr) {
             $xml .= $url(site_url('proyek/' . $pr['slug']), $pr['updated_at'], '0.7');
         }
-        foreach (model(BeritaModel::class)->terbit()->select('slug, updated_at')->findAll(500) as $b) {
+        foreach ($artikel as $b) {
             $xml .= $url(site_url('artikel/' . $b['slug']), $b['updated_at']);
         }
 

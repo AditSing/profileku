@@ -48,6 +48,7 @@ $orang = array_filter([
 ]);
 ?>
 <script type="application/ld+json"><?= json_encode($orang, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+<?= $this->renderSection('jsonld') ?>
 </head>
 <body>
 <a class="lewati" href="#isi">Langsung ke isi</a>

@@ -13,7 +13,7 @@
   </div>
 
   <div class="layar" data-muncul style="--warna:<?= esc($pr['warna'] ?: '#4A2C1A', 'attr') ?>">
-    <?php if ($foto): ?><img src="<?= esc($foto, 'attr') ?>" alt="Tampilan <?= esc($pr['nama'], 'attr') ?>" width="1600" height="1000"><?php else: ?><span class="nama-besar"><?= esc(mb_strtoupper($pr['nama'])) ?></span><?php endif ?>
+    <?php if ($foto): ?><img src="<?= esc($foto, 'attr') ?>" alt="<?= esc(ProyekModel::altFoto($pr), 'attr') ?>" width="1600" height="1000"><?php else: ?><span class="nama-besar"><?= esc(mb_strtoupper($pr['nama'])) ?></span><?php endif ?>
   </div>
 
   <div class="detail-isi">
@@ -35,4 +35,28 @@
   <a class="proyek-lanjut" href="<?= site_url('proyek/' . $lanjut['slug']) ?>"><span class="mono">PROYEK BERIKUTNYA</span><span class="judul-sedang"><?= esc(mb_strtoupper($lanjut['nama'])) ?> <span aria-hidden="true">→</span></span></a>
   <?php endif ?>
 </article>
+<?= $this->endSection() ?>
+
+<?= $this->section('jsonld') ?>
+<?php
+$pemilik = ['@type' => 'Person', 'name' => $p['nama_situs'] ?? null, 'url' => base_url('/')];
+echo json_ld([
+    '@context'      => 'https://schema.org',
+    '@type'         => 'CreativeWork',
+    'name'          => $pr['nama'],
+    'headline'      => $pr['nama'] . ($pr['tagline'] ? ': ' . $pr['tagline'] : ''),
+    'description'   => $deskripsi,
+    'url'           => current_url(),
+    'image'         => $foto ?: null,
+    'creator'       => $pemilik,
+    'author'        => $pemilik,
+    'dateCreated'   => $pr['tahun'] ? (string) $pr['tahun'] : null,
+    'dateModified'  => $pr['updated_at'] ? date('c', strtotime($pr['updated_at'])) : null,
+    'keywords'      => $tek ? implode(', ', $tek) : null,
+    'genre'         => $pr['kategori'] ?: null,
+    'inLanguage'    => 'id',
+    'sameAs'        => array_values(array_filter([$pr['url_demo'] ?: null, $pr['url_repo'] ?: null])),
+]);
+echo json_ld(remah_roti([['Beranda', base_url('/')], ['Proyek', site_url('proyek')], [$pr['nama'], current_url()]]));
+?>
 <?= $this->endSection() ?>

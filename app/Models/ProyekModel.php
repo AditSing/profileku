@@ -42,6 +42,14 @@ class ProyekModel extends ModelAudit
         }
     }
 
+    /** Alt text gambar proyek: nama + tagline, mis. "Tampilan Nusantara Trip: Website agen travel Jawa & Bali …" */
+    public static function altFoto(array $pr): string
+    {
+        $tagline = trim((string) ($pr['tagline'] ?? ''));
+
+        return mb_strimwidth('Tampilan ' . ($pr['nama'] ?? 'proyek') . ($tagline !== '' ? ': ' . rtrim($tagline, '.') : ''), 0, 125, '…');
+    }
+
     /** @return list<string> */
     public static function teknologi(array $pr): array
     {

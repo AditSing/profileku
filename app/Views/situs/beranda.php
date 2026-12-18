@@ -20,7 +20,9 @@ $kontakError = session('kontak_error') ?? [];
     <div class="kubus-css" aria-hidden="true"><i style="--x:21%;--y:44%;--s:84px;--r:-14deg"></i><i style="--x:31%;--y:56%;--s:46px;--r:22deg;--d:-1.5s"></i><i style="--x:66%;--y:48%;--s:64px;--r:12deg;--d:-3s"></i></div>
 
     <p class="hero-sapa mono"><?= esc(mb_strtoupper((string) ($p['hero_sapaan'] ?? ''))) ?></p>
-    <h1 class="hero-judul" aria-label="<?= esc(trim($k1 . ' ' . $k2 . ' ' . $k3), 'attr') ?>">
+    <h1 class="hero-judul">
+      <?php // Teks utuh untuk Google & pembaca layar; huruf-huruf animasi di bawahnya aria-hidden ?>
+      <span class="teks-sr"><?= esc(trim(($p['nama_situs'] ?? '') . ', ' . trim($k1 . ' ' . $k2 . ' ' . $k3), ', ')) ?></span>
       <span class="kata kata-kiri" data-geser="-1"><?= huruf(mb_strtoupper($k1)) ?></span><span class="kata kata-kanan" data-geser="1"><?= huruf(mb_strtoupper($k2), mb_strlen($k1)) ?></span>
     </h1>
     <div class="panggung">

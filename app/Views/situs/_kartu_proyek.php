@@ -6,7 +6,7 @@ $tek  = ProyekModel::teknologi($pr);
 ?>
 <article class="kartu-proyek" data-muncul style="--tunda:<?= (int) $i * 90 ?>ms">
   <a class="kartu-proyek-gambar" href="<?= site_url('proyek/' . $pr['slug']) ?>" style="--warna:<?= esc($pr['warna'] ?: '#4A2C1A', 'attr') ?>" tabindex="-1" aria-hidden="true">
-    <?php if ($foto): ?><img src="<?= esc($foto, 'attr') ?>" alt="" width="960" height="600" loading="lazy"><?php else: ?>
+    <?php if ($foto): ?><img src="<?= esc($foto, 'attr') ?>" alt="<?= esc(ProyekModel::altFoto($pr), 'attr') ?>" width="960" height="600" loading="lazy"><?php else: ?>
     <span class="label-kecil mono"><?= esc(mb_strtoupper(trim(($pr['kategori'] ?? '') . ($pr['tahun'] ? ' · ' . $pr['tahun'] : ''), ' ·'))) ?></span>
     <span class="nama-besar"><?= esc(mb_strtoupper($pr['nama'])) ?></span><?php endif ?>
   </a>
