@@ -158,6 +158,11 @@ a:hover{color:var(--tua)}
 .kartu-artikel .baca{margin-top:auto;font-size:12px;font-weight:600;color:var(--cokelat)}
 .kartu-artikel .baca span{display:inline-block;transition:transform .3s var(--lentur)}
 .kartu-artikel:hover .baca span{transform:translateX(6px)}
+.kartu-artikel--gambar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px 12px;padding:16px 16px 18px}
+.kartu-artikel--gambar img{grid-column:1/-1;margin:0;width:100%}
+.kartu-artikel--gambar .label-kecil{padding:0 6px}
+.kartu-artikel--gambar .baca{margin:0;padding:0 6px}
+.tak-tampak{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;font-size:12px}
 .filter a{text-decoration:none;border:1.5px solid var(--cokelat);border-radius:999px;padding:11px 16px;min-height:44px;display:inline-flex;align-items:center}
 .filter a.aktif,.filter a:hover{background:var(--cokelat);color:var(--kartu)}
